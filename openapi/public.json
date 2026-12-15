@@ -1,0 +1,1430 @@
+{
+  "basePath": "/api/v1",
+  "definitions": {
+    "app.Response": {
+      "description": "The Response struct is used for wrapping the API response with a code, message, and data.",
+      "properties": {
+        "code": {
+          "description": "Code is the HTTP status code or a custom code used to indicate the result of the request\n@example 200",
+          "type": "integer"
+        },
+        "data": {
+          "description": "Data is the response data (can be any object or null)\n@example {\"id\": 1, \"name\": \"John Doe\"}"
+        },
+        "msg": {
+          "description": "Msg is the message that describes the result of the request\n@example \"Request successful\""
+        }
+      },
+      "type": "object"
+    },
+    "metacritic.BrowseItem": {
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "genres": {
+          "items": {
+            "$ref": "#/definitions/metacritic.Genre"
+          },
+          "type": "array"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "image": {
+          "type": "string"
+        },
+        "metascore": {
+          "$ref": "#/definitions/metacritic.ScoreSummary"
+        },
+        "premiere_year": {
+          "type": "integer"
+        },
+        "rating": {
+          "type": "string"
+        },
+        "release_date": {
+          "type": "string"
+        },
+        "season_count": {
+          "type": "integer"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "example": "game",
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "user_score": {
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "metacritic.BrowseResponse": {
+      "properties": {
+        "genre": {
+          "type": "string"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/definitions/metacritic.BrowseItem"
+          },
+          "type": "array"
+        },
+        "page": {
+          "type": "integer"
+        },
+        "per_page": {
+          "type": "integer"
+        },
+        "sort": {
+          "type": "string"
+        },
+        "total": {
+          "type": "integer"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "metacritic.Credit": {
+      "properties": {
+        "name": {
+          "description": "Name of the person credited.",
+          "type": "string"
+        },
+        "role": {
+          "description": "Role of the person on the title, for example `Director`.",
+          "example": "Director",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "metacritic.CriticReview": {
+      "properties": {
+        "author": {
+          "description": "Name of the critic who wrote the review.",
+          "type": "string"
+        },
+        "date": {
+          "description": "Date the review was published, in YYYY-MM-DD.",
+          "example": "2022-02-23",
+          "type": "string"
+        },
+        "platform": {
+          "description": "Platform the game was reviewed on. Set for game reviews.",
+          "type": "string"
+        },
+        "publication": {
+          "description": "Name of the publication that published the review.",
+          "type": "string"
+        },
+        "publication_slug": {
+          "description": "Metacritic slug of the publication.",
+          "type": "string"
+        },
+        "quote": {
+          "description": "Excerpt or summary of the review text.",
+          "type": "string"
+        },
+        "score": {
+          "description": "Score the critic gave, out of 100. Omitted when the review has no score.",
+          "type": "integer"
+        },
+        "url": {
+          "description": "URL of the full review on the publication's site.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "metacritic.CriticReviewsResponse": {
+      "properties": {
+        "page": {
+          "description": "Page number returned, starting at 1.",
+          "type": "integer"
+        },
+        "per_page": {
+          "description": "Number of reviews per page.",
+          "type": "integer"
+        },
+        "reviews": {
+          "description": "Critic reviews on this page.",
+          "items": {
+            "$ref": "#/definitions/metacritic.CriticReview"
+          },
+          "type": "array"
+        },
+        "slug": {
+          "description": "Metacritic slug of the title the reviews belong to.",
+          "type": "string"
+        },
+        "sort": {
+          "description": "Sort order applied: `date`, `score` or `publication`.",
+          "type": "string"
+        },
+        "total": {
+          "description": "Total number of critic reviews for the title.",
+          "type": "integer"
+        },
+        "type": {
+          "description": "Content type of the title: `game`, `movie` or `tv`.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "metacritic.Genre": {
+      "properties": {
+        "id": {
+          "description": "Metacritic genre id.",
+          "type": "integer"
+        },
+        "name": {
+          "description": "Genre name, for example `Action RPG`.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "metacritic.Platform": {
+      "properties": {
+        "id": {
+          "description": "Metacritic platform id.",
+          "type": "integer"
+        },
+        "is_lead": {
+          "description": "Whether this is the game's lead platform.",
+          "type": "boolean"
+        },
+        "metascore": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/metacritic.ScoreSummary"
+            }
+          ],
+          "description": "Critic score summary for the game on this platform."
+        },
+        "name": {
+          "description": "Platform name, for example `PlayStation 5`.",
+          "example": "PlayStation 5",
+          "type": "string"
+        },
+        "release_date": {
+          "description": "Release date of the game on this platform.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "metacritic.Product": {
+      "properties": {
+        "countries": {
+          "description": "Countries Metacritic lists for the title.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "description": {
+          "description": "Plot or game summary as shown on Metacritic.",
+          "type": "string"
+        },
+        "duration": {
+          "description": "Running time of the title as Metacritic lists it.",
+          "type": "integer"
+        },
+        "genres": {
+          "description": "Genres Metacritic assigns to the title.",
+          "items": {
+            "$ref": "#/definitions/metacritic.Genre"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "Metacritic's numeric id for the title.",
+          "type": "integer"
+        },
+        "image": {
+          "description": "Main image of the title as Metacritic lists it.",
+          "type": "string"
+        },
+        "imdb_id": {
+          "description": "IMDb id of the title, for example `tt0903747`.",
+          "type": "string"
+        },
+        "imdb_url": {
+          "description": "URL of the title's IMDb page.",
+          "type": "string"
+        },
+        "in_theaters": {
+          "description": "Whether the movie is currently in theaters. Omitted when false.",
+          "type": "boolean"
+        },
+        "metascore": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/metacritic.ScoreSummary"
+            }
+          ],
+          "description": "Critic score summary for the title."
+        },
+        "networks": {
+          "description": "TV networks that air the show.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "platforms": {
+          "description": "Platforms the game is released on, each with its own Metascore.",
+          "items": {
+            "$ref": "#/definitions/metacritic.Platform"
+          },
+          "type": "array"
+        },
+        "premiere_year": {
+          "description": "Year the title premiered or was first released.",
+          "type": "integer"
+        },
+        "production": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/metacritic.Production"
+            }
+          ],
+          "description": "Companies, crew and official site for the title."
+        },
+        "rating": {
+          "description": "Content rating of the title, for example `M` or `TV-MA`.",
+          "example": "M",
+          "type": "string"
+        },
+        "release_date": {
+          "description": "Release date of the title, in YYYY-MM-DD.",
+          "example": "2022-02-25",
+          "type": "string"
+        },
+        "season_count": {
+          "description": "Number of seasons of the show.",
+          "type": "integer"
+        },
+        "slug": {
+          "description": "Metacritic URL slug of the title. Use it with the review endpoints.",
+          "type": "string"
+        },
+        "tagline": {
+          "description": "Marketing tagline of the title.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Title name as shown on Metacritic.",
+          "type": "string"
+        },
+        "type": {
+          "description": "Content type of the title: `game`, `movie` or `tv`.",
+          "example": "game",
+          "type": "string"
+        },
+        "url": {
+          "description": "Metacritic page URL of the title.",
+          "type": "string"
+        },
+        "user_score": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/metacritic.ScoreSummary"
+            }
+          ],
+          "description": "User score summary for the title. Omitted when it has no user score yet."
+        },
+        "video": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/metacritic.Video"
+            }
+          ],
+          "description": "Trailer or clip Metacritic links for the title."
+        }
+      },
+      "type": "object"
+    },
+    "metacritic.Production": {
+      "properties": {
+        "companies": {
+          "description": "Companies involved in making or publishing the title, without duplicates (up to 12).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "crew": {
+          "description": "Crew credits for the title.",
+          "items": {
+            "$ref": "#/definitions/metacritic.Credit"
+          },
+          "type": "array"
+        },
+        "official_site": {
+          "description": "URL of the title's official website.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "metacritic.ScoreSummary": {
+      "properties": {
+        "max": {
+          "description": "Highest possible value of `score`, for example `100`.",
+          "example": 100,
+          "type": "integer"
+        },
+        "negative_count": {
+          "description": "Number of negative reviews counted in the score.",
+          "type": "integer"
+        },
+        "neutral_count": {
+          "description": "Number of neutral (mixed) reviews counted in the score.",
+          "type": "integer"
+        },
+        "positive_count": {
+          "description": "Number of positive reviews counted in the score.",
+          "type": "integer"
+        },
+        "review_count": {
+          "description": "Number of reviews the score is based on.",
+          "type": "integer"
+        },
+        "score": {
+          "description": "Score value on the scale given by `max`. Metascores are out of 100 and user scores out of 10.",
+          "type": "number"
+        },
+        "sentiment": {
+          "description": "Metacritic's verdict for the score, for example `Universal acclaim`.",
+          "example": "Universal acclaim",
+          "type": "string"
+        },
+        "url": {
+          "description": "Metacritic page listing the reviews behind the score.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "metacritic.UserReview": {
+      "properties": {
+        "author": {
+          "description": "Username of the member who wrote the review.",
+          "type": "string"
+        },
+        "date": {
+          "description": "Date the review was posted, in YYYY-MM-DD.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Metacritic review id.",
+          "type": "string"
+        },
+        "platform": {
+          "description": "Platform the game was reviewed on. Set for game reviews.",
+          "type": "string"
+        },
+        "quote": {
+          "description": "Text of the user review.",
+          "type": "string"
+        },
+        "score": {
+          "description": "Score the user gave, out of 10. Omitted when the review has no score.",
+          "type": "integer"
+        },
+        "spoiler": {
+          "description": "Whether the review is flagged as containing spoilers.",
+          "type": "boolean"
+        },
+        "thumbs_down": {
+          "description": "Number of members who voted the review not helpful.",
+          "type": "integer"
+        },
+        "thumbs_up": {
+          "description": "Number of members who voted the review helpful.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "metacritic.UserReviewsResponse": {
+      "properties": {
+        "page": {
+          "description": "Page number returned, starting at 1.",
+          "type": "integer"
+        },
+        "per_page": {
+          "description": "Number of reviews per page.",
+          "type": "integer"
+        },
+        "reviews": {
+          "description": "User reviews on this page.",
+          "items": {
+            "$ref": "#/definitions/metacritic.UserReview"
+          },
+          "type": "array"
+        },
+        "slug": {
+          "description": "Metacritic slug of the title the reviews belong to.",
+          "type": "string"
+        },
+        "sort": {
+          "description": "Sort order applied: `date`, `score` or `helpful`.",
+          "type": "string"
+        },
+        "total": {
+          "description": "Total number of user reviews for the title.",
+          "type": "integer"
+        },
+        "type": {
+          "description": "Content type of the title: `game`, `movie` or `tv`.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "metacritic.Video": {
+      "properties": {
+        "duration": {
+          "description": "Length of the video as Metacritic lists it.",
+          "type": "integer"
+        },
+        "embed_url": {
+          "description": "URL for embedding the video player.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Title of the video.",
+          "type": "string"
+        },
+        "url": {
+          "description": "URL of the video.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "metacritic.browseResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/metacritic.BrowseResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "metacritic.criticReviewsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/metacritic.CriticReviewsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "metacritic.productResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/metacritic.Product"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "metacritic.userReviewsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/metacritic.UserReviewsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "host": "api.crawlora.net",
+  "info": {
+    "contact": {
+      "email": "support@crawlora.net",
+      "name": "API Support",
+      "url": "https://crawlora.net"
+    },
+    "description": "Crawlora is a hosted web-data and SERP API: call documented REST endpoints and get normalized JSON instead of HTML to parse — across search/SERP, maps and local, e-commerce, app stores, social, media and finance. One API key; Crawlora runs the proxy rotation, headless browsers and parsing behind the scenes. Billed pay-on-success: charged only on a successful 2xx response, 1-10 credits per call, with a free tier of 2,000 credits per month and no card. A hosted MCP server (mcp.crawlora.net/mcp) exposes the same catalog as agent tools. Search endpoints accept `q` as a universal alias for whichever search-term parameter they document (`query`, `term`, `keyword`, or Amazon's `k`), so one parameter name works across the whole catalog; an explicitly supplied documented name always wins.",
+    "license": {
+      "name": "Crawlora Terms of Service",
+      "url": "https://crawlora.net/terms"
+    },
+    "termsOfService": "https://crawlora.net/terms",
+    "title": "Crawlora API",
+    "version": "1.2",
+    "x-logo": {
+      "altText": "Crawlora",
+      "backgroundColor": "#FFFFFF",
+      "url": "https://raw.githubusercontent.com/Crawlora-org/crawlora-mcp/main/assets/logo-400x400.png"
+    }
+  },
+  "paths": {
+    "/metacritic/browse": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Browse Metacritic titles by content type, optionally filtered by genre and ordered by Metascore, popularity, or release date. Returns paginated title cards with Metascore and user score.",
+        "operationId": "metacritic-browse",
+        "parameters": [
+          {
+            "description": "Content type",
+            "enum": [
+              "game",
+              "movie",
+              "tv"
+            ],
+            "in": "query",
+            "name": "type",
+            "required": true,
+            "type": "string",
+            "x-example": "game"
+          },
+          {
+            "description": "Genre filter (e.g. Action)",
+            "in": "query",
+            "name": "genre",
+            "type": "string"
+          },
+          {
+            "description": "Sort order",
+            "enum": [
+              "score",
+              "popularity",
+              "release_date",
+              "oldest"
+            ],
+            "in": "query",
+            "name": "sort",
+            "type": "string"
+          },
+          {
+            "description": "1-based page number (default 1)",
+            "in": "query",
+            "name": "page",
+            "type": "integer"
+          },
+          {
+            "description": "Results per page (default 24, max 100)",
+            "in": "query",
+            "name": "per_page",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/metacritic.browseResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Browse Metacritic titles",
+        "tags": [
+          "metacritic"
+        ]
+      }
+    },
+    "/metacritic/game/{slug}": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns a Metacritic game: Metascore (critic) and user score with sentiment and review counts, genres, per-platform scores, developer/publisher, rating, release date, and trailer.",
+        "operationId": "metacritic-game",
+        "parameters": [
+          {
+            "description": "Metacritic game slug",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "type": "string",
+            "x-example": "elden-ring"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/metacritic.productResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a Metacritic game",
+        "tags": [
+          "metacritic"
+        ]
+      }
+    },
+    "/metacritic/game/{slug}/critic-reviews": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists critic reviews for a Metacritic game by `slug` (such as `elden-ring`). Each review has the publication, score, quote, author, date, platform and source URL. `sort` is `date` (default), `score` or `publication`; `page` defaults to 1 and `per_page` to 20 with a max of 50. The response includes the `total` count.",
+        "operationId": "metacritic-game-critic-reviews",
+        "parameters": [
+          {
+            "description": "Metacritic game slug",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "type": "string",
+            "x-example": "elden-ring"
+          },
+          {
+            "description": "1-based page number (default 1)",
+            "in": "query",
+            "name": "page",
+            "type": "integer"
+          },
+          {
+            "description": "Results per page (default 20, max 50)",
+            "in": "query",
+            "name": "per_page",
+            "type": "integer"
+          },
+          {
+            "description": "Sort order",
+            "enum": [
+              "date",
+              "score",
+              "publication"
+            ],
+            "in": "query",
+            "name": "sort",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/metacritic.criticReviewsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List a Metacritic game's critic reviews",
+        "tags": [
+          "metacritic"
+        ]
+      }
+    },
+    "/metacritic/game/{slug}/user-reviews": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns paginated user reviews for a game: author, score (0-10), quote, date, platform, helpfulness, and spoiler flag.",
+        "operationId": "metacritic-game-user-reviews",
+        "parameters": [
+          {
+            "description": "Metacritic game slug",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "type": "string",
+            "x-example": "elden-ring"
+          },
+          {
+            "description": "1-based page number (default 1)",
+            "in": "query",
+            "name": "page",
+            "type": "integer"
+          },
+          {
+            "description": "Results per page (default 20, max 50)",
+            "in": "query",
+            "name": "per_page",
+            "type": "integer"
+          },
+          {
+            "description": "Sort order",
+            "enum": [
+              "date",
+              "score",
+              "helpful"
+            ],
+            "in": "query",
+            "name": "sort",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/metacritic.userReviewsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List a Metacritic game's user reviews",
+        "tags": [
+          "metacritic"
+        ]
+      }
+    },
+    "/metacritic/movie/{slug}": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns a Metacritic movie: Metascore (critic) and user score with sentiment and review counts, genres, cast/crew, rating, runtime, release date, IMDb id, and trailer.",
+        "operationId": "metacritic-movie",
+        "parameters": [
+          {
+            "description": "Metacritic movie slug",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "type": "string",
+            "x-example": "oppenheimer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/metacritic.productResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a Metacritic movie",
+        "tags": [
+          "metacritic"
+        ]
+      }
+    },
+    "/metacritic/movie/{slug}/critic-reviews": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists critic reviews for a Metacritic movie by `slug` (such as `oppenheimer`). Each review has the publication, score, quote, author, date and source URL. `sort` is `date` (default), `score` or `publication`; `page` defaults to 1 and `per_page` to 20 with a max of 50. The response includes the `total` count.",
+        "operationId": "metacritic-movie-critic-reviews",
+        "parameters": [
+          {
+            "description": "Metacritic movie slug",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "type": "string",
+            "x-example": "oppenheimer"
+          },
+          {
+            "description": "1-based page number (default 1)",
+            "in": "query",
+            "name": "page",
+            "type": "integer"
+          },
+          {
+            "description": "Results per page (default 20, max 50)",
+            "in": "query",
+            "name": "per_page",
+            "type": "integer"
+          },
+          {
+            "description": "Sort order",
+            "enum": [
+              "date",
+              "score",
+              "publication"
+            ],
+            "in": "query",
+            "name": "sort",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/metacritic.criticReviewsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List a Metacritic movie's critic reviews",
+        "tags": [
+          "metacritic"
+        ]
+      }
+    },
+    "/metacritic/movie/{slug}/user-reviews": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns paginated user reviews for a movie: author, score (0-10), quote, date, helpfulness, and spoiler flag.",
+        "operationId": "metacritic-movie-user-reviews",
+        "parameters": [
+          {
+            "description": "Metacritic movie slug",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "type": "string",
+            "x-example": "oppenheimer"
+          },
+          {
+            "description": "1-based page number (default 1)",
+            "in": "query",
+            "name": "page",
+            "type": "integer"
+          },
+          {
+            "description": "Results per page (default 20, max 50)",
+            "in": "query",
+            "name": "per_page",
+            "type": "integer"
+          },
+          {
+            "description": "Sort order",
+            "enum": [
+              "date",
+              "score",
+              "helpful"
+            ],
+            "in": "query",
+            "name": "sort",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/metacritic.userReviewsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List a Metacritic movie's user reviews",
+        "tags": [
+          "metacritic"
+        ]
+      }
+    },
+    "/metacritic/tv/{slug}": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns a Metacritic TV show: Metascore (critic) and user score with sentiment and review counts, genres, networks, season count, rating, release date, IMDb id, and trailer.",
+        "operationId": "metacritic-tv",
+        "parameters": [
+          {
+            "description": "Metacritic TV show slug",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "type": "string",
+            "x-example": "shogun"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/metacritic.productResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a Metacritic TV show",
+        "tags": [
+          "metacritic"
+        ]
+      }
+    },
+    "/metacritic/tv/{slug}/critic-reviews": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists critic reviews for a Metacritic TV show by `slug` (such as `breaking-bad`). Each review has the publication, score, quote, author, date and source URL. `sort` is `date` (default), `score` or `publication`; `page` defaults to 1 and `per_page` to 20 with a max of 50. The response includes the `total` count.",
+        "operationId": "metacritic-tv-critic-reviews",
+        "parameters": [
+          {
+            "description": "Metacritic TV show slug",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "type": "string",
+            "x-example": "shogun"
+          },
+          {
+            "description": "1-based page number (default 1)",
+            "in": "query",
+            "name": "page",
+            "type": "integer"
+          },
+          {
+            "description": "Results per page (default 20, max 50)",
+            "in": "query",
+            "name": "per_page",
+            "type": "integer"
+          },
+          {
+            "description": "Sort order",
+            "enum": [
+              "date",
+              "score",
+              "publication"
+            ],
+            "in": "query",
+            "name": "sort",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/metacritic.criticReviewsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List a Metacritic TV show's critic reviews",
+        "tags": [
+          "metacritic"
+        ]
+      }
+    },
+    "/metacritic/tv/{slug}/user-reviews": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns paginated user reviews for a TV show: author, score (0-10), quote, date, helpfulness, and spoiler flag.",
+        "operationId": "metacritic-tv-user-reviews",
+        "parameters": [
+          {
+            "description": "Metacritic TV show slug",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "type": "string",
+            "x-example": "shogun"
+          },
+          {
+            "description": "1-based page number (default 1)",
+            "in": "query",
+            "name": "page",
+            "type": "integer"
+          },
+          {
+            "description": "Results per page (default 20, max 50)",
+            "in": "query",
+            "name": "per_page",
+            "type": "integer"
+          },
+          {
+            "description": "Sort order",
+            "enum": [
+              "date",
+              "score",
+              "helpful"
+            ],
+            "in": "query",
+            "name": "sort",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/metacritic.userReviewsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List a Metacritic TV show's user reviews",
+        "tags": [
+          "metacritic"
+        ]
+      }
+    }
+  },
+  "schemes": [
+    "https"
+  ],
+  "securityDefinitions": {
+    "ApiKeyAuth": {
+      "in": "header",
+      "name": "x-api-key",
+      "type": "apiKey"
+    }
+  },
+  "swagger": "2.0",
+  "tags": [
+    {
+      "name": "metacritic"
+    }
+  ]
+}
